@@ -1,8 +1,8 @@
 export type ProductCategory =
+  | 'Bolos & Tortas'
+  | 'Doces & Confeitaria'
   | 'Pães & Fornadas'
-  | 'Cafeteria & Lanches'
-  | 'Bolos & Doces'
-  | 'Frios & Mercearia';
+  | 'Salgados & Cafeteria';
 
 export interface Product {
   id: string;
@@ -12,6 +12,7 @@ export interface Product {
   price: number;
   unit: string;
   image: string;
+  imagePosition?: string;
 }
 
 export interface CartItem {

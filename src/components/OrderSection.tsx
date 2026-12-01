@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BookOpen,
+  ExternalLink,
   Info,
   MessageSquareText,
   Minus,
@@ -9,6 +10,7 @@ import {
   Phone,
   Plus,
   PlusCircle,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { WHATSAPP_DISPLAY } from '../config/bakery';
@@ -28,6 +30,7 @@ interface OrderSectionProps {
   onIncrement: (productId: string) => void;
   onDecrement: (productId: string) => void;
   onClearCart: () => void;
+  onClearCustomerData: () => void;
   onUpdateCustomerField: (field: keyof CustomerInfo, value: string) => void;
 }
 
@@ -43,11 +46,13 @@ export function OrderSection({
   onIncrement,
   onDecrement,
   onClearCart,
+  onClearCustomerData,
   onUpdateCustomerField,
 }: OrderSectionProps) {
   const [orderMode, setOrderMode] = useState<OrderMode>('catalog');
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [shakeTick, setShakeTick] = useState(0);
+  const [fallbackWhatsAppUrl, setFallbackWhatsAppUrl] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -59,6 +64,12 @@ export function OrderSection({
   const hasCatalogItems = cartItems.length > 0;
   const hasFreeText = customer.freeTextOrder.trim().length > 0;
   const hasNotes = customer.notes.trim().length > 0;
+  const hasCustomerFields =
+    customer.name.trim().length > 0 ||
+    customer.phone.trim().length > 0 ||
+    customer.address.trim().length > 0 ||
+    hasFreeText ||
+    hasNotes;
 
   const livePayload = useMemo(
     () => ({
@@ -85,6 +96,7 @@ export function OrderSection({
 
   const handleValidateAndSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setFallbackWhatsAppUrl(null);
 
     const nextErrors: ValidationErrors = {};
 
@@ -130,7 +142,10 @@ export function OrderSection({
 
     setErrors({});
     const url = buildWhatsAppOrderUrl(livePayload);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      setFallbackWhatsAppUrl(url);
+    }
   };
 
   const summaryBadgeLabel = useMemo(() => {
@@ -157,8 +172,8 @@ export function OrderSection({
           <div className="rounded-lg bg-primary-soft border border-outline px-gutter-md py-gutter-md flex items-start sm:items-center gap-gutter-md">
             <Info className="w-5 h-5 text-on-primary-soft shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
             <p className="font-body text-body-md text-on-primary-soft">
-              <strong>Sem pagamento online</strong> — pagamento apenas na retirada no balcão. Seu
-              pedido segue formatado direto para o nosso WhatsApp.
+              <strong>Sem pagamento online:</strong> o pagamento é feito apenas na retirada no
+              balcão. Seu pedido segue formatado direto para o nosso WhatsApp.
             </p>
           </div>
         </div>
@@ -169,10 +184,27 @@ export function OrderSection({
           className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start"
         >
           <div className="lg:col-span-7 flex flex-col gap-gutter-xl">
-            <div className="bg-surface-container rounded-lg border border-surface-variant p-gutter-lg shadow-warm">
-              <h3 className="font-headline text-headline-sm text-on-surface mb-gutter-md">
-                Seus dados para retirada
-              </h3>
+            <div className="bg-surface-container rounded-lg border border-surface-variant p-4 sm:p-gutter-lg shadow-warm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-gutter-md">
+                <h3 className="font-headline text-headline-sm text-on-surface">
+                  Seus dados para retirada
+                </h3>
+
+                {hasCustomerFields && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearCustomerData();
+                      setErrors({});
+                      setFallbackWhatsAppUrl(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container-low font-label text-label-sm transition-colors duration-150"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Limpar dados</span>
+                  </button>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <motion.div
@@ -188,6 +220,7 @@ export function OrderSection({
                       ref={nameInputRef}
                       id="customer-name"
                       type="text"
+                      maxLength={80}
                       autoComplete="name"
                       value={customer.name}
                       onChange={(e) => {
@@ -197,7 +230,7 @@ export function OrderSection({
                       placeholder="Ex: Mariana Oliveira"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'error-name' : undefined}
-                      className={`w-full rounded-md border bg-surface-container px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 ${
+                      className={`w-full rounded-md border bg-[#FFF8FA] px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 ${
                         errors.name
                           ? 'border-error focus:border-error focus:ring-error/20'
                           : 'border-outline focus:border-primary focus:ring-primary-soft'
@@ -240,6 +273,7 @@ export function OrderSection({
                         ref={phoneInputRef}
                         id="customer-phone"
                         type="tel"
+                        maxLength={16}
                         inputMode="tel"
                         autoComplete="tel"
                         value={customer.phone}
@@ -247,10 +281,10 @@ export function OrderSection({
                           onUpdateCustomerField('phone', e.target.value);
                           clearFieldError('phone');
                         }}
-                        placeholder="(17) 99999-9999"
+                        placeholder="(17) 99279-2552"
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={errors.phone ? 'error-phone' : undefined}
-                        className={`w-full rounded-md border bg-surface-container pl-10 pr-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 tabular-nums ${
+                        className={`w-full rounded-md border bg-[#FFF8FA] pl-10 pr-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 tabular-nums ${
                           errors.phone
                             ? 'border-error focus:border-error focus:ring-error/20'
                             : 'border-outline focus:border-primary focus:ring-primary-soft'
@@ -289,6 +323,7 @@ export function OrderSection({
                       ref={addressInputRef}
                       id="customer-address"
                       type="text"
+                      maxLength={140}
                       autoComplete="street-address"
                       value={customer.address}
                       onChange={(e) => {
@@ -298,7 +333,7 @@ export function OrderSection({
                       placeholder="Rua, número e bairro"
                       aria-invalid={Boolean(errors.address)}
                       aria-describedby={errors.address ? 'error-address' : undefined}
-                      className={`w-full rounded-md border bg-surface-container px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 ${
+                      className={`w-full rounded-md border bg-[#FFF8FA] px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:outline-none focus:ring-2 transition-colors duration-150 ${
                         errors.address
                           ? 'border-error focus:border-error focus:ring-error/20'
                           : 'border-outline focus:border-primary focus:ring-primary-soft'
@@ -322,6 +357,14 @@ export function OrderSection({
                   </AnimatePresence>
                 </motion.div>
               </div>
+
+              <div className="mt-gutter-md pt-gutter-sm border-t border-surface-variant flex items-center gap-2 text-on-surface-variant">
+                <ShieldCheck className="w-4 h-4 text-primary-text shrink-0" aria-hidden="true" />
+                <p className="font-body text-label-sm">
+                  Seus dados pessoais ficam apenas nesta sessão e não são gravados no aparelho após
+                  fechar a página.
+                </p>
+              </div>
             </div>
 
             <motion.div
@@ -330,7 +373,7 @@ export function OrderSection({
               variants={shakeError}
               initial="idle"
               animate={errors.items && !prefersReducedMotion ? 'shake' : 'idle'}
-              className={`bg-surface-container rounded-lg border p-gutter-lg shadow-warm transition-colors duration-150 ${
+              className={`bg-surface-container rounded-lg border p-4 sm:p-gutter-lg shadow-warm transition-colors duration-150 ${
                 errors.items ? 'border-error' : 'border-surface-variant'
               }`}
             >
@@ -357,7 +400,7 @@ export function OrderSection({
               <div
                 role="tablist"
                 aria-label="Modo de pedido"
-                className="inline-flex flex-wrap p-1 rounded-md bg-surface-variant gap-1 mb-gutter-lg"
+                className="grid grid-cols-1 sm:inline-flex w-full sm:w-auto p-1 rounded-md bg-surface-variant gap-1 mb-gutter-lg"
               >
                 <button
                   type="button"
@@ -366,7 +409,7 @@ export function OrderSection({
                   aria-selected={orderMode === 'catalog'}
                   aria-controls="panel-mode-catalog"
                   onClick={() => setOrderMode('catalog')}
-                  className={`relative inline-flex items-center gap-gutter-sm px-4 py-2 rounded-sm font-label text-label-md transition-colors duration-150 ${
+                  className={`relative w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-gutter-sm px-4 py-2.5 sm:py-2 rounded-sm font-label text-label-md transition-colors duration-150 ${
                     orderMode === 'catalog'
                       ? 'text-on-surface'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -396,7 +439,7 @@ export function OrderSection({
                   aria-selected={orderMode === 'text'}
                   aria-controls="panel-mode-text"
                   onClick={() => setOrderMode('text')}
-                  className={`relative inline-flex items-center gap-gutter-sm px-4 py-2 rounded-sm font-label text-label-md transition-colors duration-150 ${
+                  className={`relative w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-gutter-sm px-4 py-2.5 sm:py-2 rounded-sm font-label text-label-md transition-colors duration-150 ${
                     orderMode === 'text'
                       ? 'text-on-surface'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -459,7 +502,7 @@ export function OrderSection({
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
                                 transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-                                className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-surface-container-low border border-surface-variant overflow-hidden"
+                                className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-gutter-md p-3.5 sm:p-gutter-md rounded-md bg-surface-container-low border border-surface-variant overflow-hidden"
                               >
                                 <div className="min-w-0 flex-1">
                                   <p className="font-title text-title-md text-on-surface">
@@ -482,7 +525,7 @@ export function OrderSection({
                                       clearFieldError('items');
                                     }}
                                     aria-label={`Diminuir ${product.name}`}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:bg-surface-variant transition-colors duration-150"
+                                    className="w-8 h-8 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:bg-surface-variant transition-colors duration-150"
                                   >
                                     <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                                   </motion.button>
@@ -500,7 +543,7 @@ export function OrderSection({
                                       clearFieldError('items');
                                     }}
                                     aria-label={`Aumentar ${product.name}`}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover transition-colors duration-150"
+                                    className="w-8 h-8 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover transition-colors duration-150"
                                   >
                                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                                   </motion.button>
@@ -556,13 +599,14 @@ export function OrderSection({
                       ref={freeTextRef}
                       id="freeform-order"
                       rows={5}
+                      maxLength={500}
                       value={customer.freeTextOrder}
                       onChange={(e) => {
                         onUpdateCustomerField('freeTextOrder', e.target.value);
                         clearFieldError('items');
                       }}
-                      placeholder="Ex: 2 pães de forma integral, 300g de presunto, 10 pães franceses quentinhos..."
-                      className="w-full rounded-md border border-outline bg-surface-container px-gutter-md py-gutter-md text-body-md text-on-surface placeholder:text-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none transition-colors duration-150"
+                      placeholder="Ex: 4 croissants de 4 queijos, 1 bolo Tampinha de morango, 6 rabanadas tradicionais, 10 pães franceses..."
+                      className="w-full rounded-md border border-outline bg-[#FFF8FA] px-gutter-md py-gutter-md text-body-md text-on-surface placeholder:text-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none transition-colors duration-150"
                     />
                     <p className="font-body text-body-sm text-on-surface-variant">
                       Nossa equipe confirma a disponibilidade e o valor dos itens avulsos
@@ -597,10 +641,11 @@ export function OrderSection({
                   <input
                     id="order-notes"
                     type="text"
+                    maxLength={200}
                     value={customer.notes}
                     onChange={(e) => onUpdateCustomerField('notes', e.target.value)}
-                    placeholder="Ex: Retiro às 17h30, pão francês mais moreninho"
-                    className="w-full rounded-md border border-outline bg-surface-container px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none transition-colors duration-150"
+                    placeholder="Ex: Retiro às 17h30, bolo de cenoura com bastante calda"
+                    className="w-full rounded-md border border-outline bg-[#FFF8FA] px-gutter-md py-2.5 text-body-md text-on-surface placeholder:text-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none transition-colors duration-150"
                   />
                 </label>
               </div>
@@ -608,7 +653,7 @@ export function OrderSection({
           </div>
 
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="bg-surface-container rounded-lg border border-surface-variant p-gutter-lg shadow-warm flex flex-col gap-gutter-lg">
+            <div className="bg-surface-container rounded-lg border border-surface-variant p-4 sm:p-gutter-lg shadow-warm flex flex-col gap-gutter-lg">
               <div className="flex items-center justify-between gap-gutter-sm border-b border-surface-variant pb-gutter-md">
                 <h3 className="font-headline text-headline-sm text-on-surface">Resumo do Pedido</h3>
                 <span className="px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums">
@@ -709,11 +754,32 @@ export function OrderSection({
                 type="submit"
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                className="btn-sheen w-full inline-flex items-center justify-center gap-gutter-sm px-6 py-4 rounded-full bg-whatsapp text-on-whatsapp hover:brightness-95 transition-all duration-150 text-center font-label text-label-lg shadow-warm cursor-pointer"
+                className="btn-sheen w-full inline-flex items-center justify-center gap-gutter-sm px-4 sm:px-6 py-3.5 sm:py-4 rounded-full bg-whatsapp text-on-whatsapp hover:brightness-95 transition-all duration-150 text-center font-label text-label-md sm:text-label-lg shadow-warm cursor-pointer"
               >
                 <WhatsAppIcon className="w-5 h-5 shrink-0" />
-                <span>Enviar Pedido no WhatsApp — {WHATSAPP_DISPLAY}</span>
+                <span>Enviar Pedido no WhatsApp ({WHATSAPP_DISPLAY})</span>
               </motion.button>
+
+              {fallbackWhatsAppUrl && (
+                <div
+                  role="status"
+                  className="rounded-md bg-primary-soft border border-outline p-3 flex flex-col gap-1.5 text-center"
+                >
+                  <p className="font-body text-body-sm text-on-primary-soft">
+                    Seu navegador bloqueou a abertura automática da nova aba. Clique abaixo para
+                    abrir o WhatsApp:
+                  </p>
+                  <a
+                    href={fallbackWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 font-label text-label-md text-primary-text underline"
+                  >
+                    <span>Abrir conversa no WhatsApp</span>
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </form>

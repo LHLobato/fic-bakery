@@ -53,7 +53,7 @@ export function OrderToast({ totalItemsCount, catalogTotal, lastAction }: OrderT
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-          className="fixed bottom-5 left-4 right-20 sm:right-auto sm:left-6 z-40 max-w-sm rounded-lg bg-surface-container border border-outline shadow-warm-lg p-3 flex items-center justify-between gap-3"
+          className="fixed bottom-20 left-3 right-3 sm:bottom-5 sm:left-6 sm:right-auto z-40 sm:max-w-sm rounded-lg bg-surface-container border border-outline shadow-warm-lg p-3 flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-full bg-primary-soft text-on-primary-soft inline-flex items-center justify-center shrink-0">

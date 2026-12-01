@@ -37,10 +37,11 @@ export function MenuSection({ quantities, onIncrement, onDecrement }: MenuSectio
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
           <div>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface mb-gutter-xs">
-              Nosso Cardápio e Produtos
+              Nosso Cardápio e Vitrine
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              Escolha seus itens favoritos abaixo e ajuste as quantidades direto no card.
+              Escolha seus itens favoritos abaixo e ajuste as quantidades direto no card. Valores
+              referenciais confirmados no atendimento.
             </p>
           </div>
 
@@ -106,9 +107,9 @@ export function MenuSection({ quantities, onIncrement, onDecrement }: MenuSectio
                   animate={{ opacity: 1, scale: 1 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-                  className={`group rounded-lg border p-gutter-md shadow-warm hover:shadow-warm-lg hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-gutter-md h-full ${
+                  className={`group rounded-lg border p-3.5 sm:p-gutter-md shadow-warm hover:shadow-warm-lg hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-gutter-md h-full ${
                     isActive
-                      ? 'border-primary bg-[#FFFDF9]'
+                      ? 'border-primary bg-[#FDE2EC]'
                       : 'border-surface-variant bg-surface-container'
                   }`}
                 >
@@ -118,6 +119,7 @@ export function MenuSection({ quantities, onIncrement, onDecrement }: MenuSectio
                         src={product.image}
                         alt={product.name}
                         category={product.category}
+                        objectPosition={product.imagePosition}
                         className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                       />
                       <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-surface-container/90 backdrop-blur-sm border border-surface-variant font-label text-label-sm text-on-surface-variant">
@@ -156,7 +158,7 @@ export function MenuSection({ quantities, onIncrement, onDecrement }: MenuSectio
                         onClick={() => onDecrement(product.id)}
                         disabled={qty === 0}
                         aria-label={`Diminuir ${product.name}`}
-                        className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-surface-container text-on-surface border border-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150"
+                        className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-full bg-surface-container text-on-surface border border-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150"
                       >
                         <Minus className="w-4 h-4" aria-hidden="true" />
                       </motion.button>
@@ -171,7 +173,7 @@ export function MenuSection({ quantities, onIncrement, onDecrement }: MenuSectio
                         whileTap={prefersReducedMotion ? undefined : { scale: 0.88 }}
                         onClick={() => onIncrement(product.id)}
                         aria-label={`Aumentar ${product.name}`}
-                        className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover transition-colors duration-150"
+                        className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover transition-colors duration-150"
                       >
                         <Plus className="w-4 h-4" aria-hidden="true" />
                       </motion.button>

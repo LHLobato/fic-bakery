@@ -21,6 +21,7 @@ export function App() {
     incrementItem,
     decrementItem,
     clearCart,
+    clearCustomerData,
     updateCustomerField,
   } = useOrderState();
 
@@ -45,6 +46,7 @@ export function App() {
             onIncrement={incrementItem}
             onDecrement={decrementItem}
             onClearCart={clearCart}
+            onClearCustomerData={clearCustomerData}
             onUpdateCustomerField={updateCustomerField}
           />
           <LocationSection />

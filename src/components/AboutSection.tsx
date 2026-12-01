@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FOUNDED_YEAR } from '../config/bakery';
 import { EASE_EDITORIAL } from '../utils/motion';
 import { ProductImage } from './ui/ProductImage';
 import { Reveal } from './ui/Reveal';
@@ -14,39 +15,39 @@ interface GallerySlide {
 
 const GALLERY_SLIDES: GallerySlide[] = [
   {
-    src: '/images/historia-fornada.jpg',
-    alt: 'Pães franceses e pães artesanais dourados saindo do forno de lastro na pá de madeira',
-    title: 'Forno de lastro aceso desde a madrugada',
+    src: '/images/cake10/fachada-cake10.jpg',
+    alt: 'Fachada da Cake10 Padaria e Confeitaria na esquina da Rua Dr. Coutinho Cavalcante com a Rua Equador',
+    title: 'Esquina tradicional no Jardim América',
     caption:
-      'As primeiras assadeiras entram às 4h30. Ao longo do dia, o pão francês continua saindo em fornadas menores para chegar crocante ao balcão.',
+      'Na Rua Dr. Coutinho Cavalcante, 1700, a casa conta com varanda coberta, rampa de acessibilidade e estacionamento fácil bem em frente.',
   },
   {
-    src: '/images/historia-fermentacao.jpg',
-    alt: 'Massa de pão de fermentação natural descansando em cestos enfarinhados na bancada de madeira',
-    title: 'Fermentação natural sem atalhos',
+    src: '/images/cake10/interior-vitrine.jpg',
+    alt: 'Balcão interno da Cake10 com pães doces embalados com selo da casa e bolos em exposição',
+    title: 'Vitrine farta para levar ou comer aqui',
     caption:
-      'Nossos pães de levain descansam por até 48 horas em temperatura controlada, garantindo casca caramelizada, miolo leve e digestão mais suave.',
+      'Prateleiras abastecidas ao longo do dia com broas, pães doces, bolos caseiros, tortinhas de frutas, bombas e salgados variados.',
   },
   {
-    src: '/images/historia-balcao.jpg',
-    alt: 'Balcão de madeira clara da Padaria Pão Dourado com máquina de café expresso e xícaras de cerâmica',
-    title: 'Café moído na hora e atendimento de bairro',
+    src: '/images/cake10/tortinhas-frutas.jpg',
+    alt: 'Tortinhas de frutas frescas com creme de confeiteiro e castanhas na vitrine da Cake10',
+    title: 'Tortinhas, bolos de vitrine e encomendas',
     caption:
-      'Enquanto você retira sua encomenda ou toma um expresso rápido, nossa equipe cuida de cada pedido pelo nome e com hora marcada.',
+      'Do tradicional bolo de cenoura com chocolate ao Bolo Trufado 50% cacau, tortinhas de frutas frescas e Bolo Cake10 para festas e encontros.',
   },
   {
-    src: '/images/historia-vitrine.jpg',
-    alt: 'Vitrine da padaria com pão de queijo mineiro, bolo de cenoura com chocolate, bolo de fubá e tortas caseiras',
-    title: 'Receitas caseiras na vitrine todos os dias',
+    src: '/images/cake10/sonho-creme.jpg',
+    alt: 'Bandeja de sonhos de creme tradicional e donuts confeitados na vitrine da Cake10',
+    title: 'Sonhos de creme, bombas e café da tarde',
     caption:
-      'Bolo de cenoura com calda de chocolate, fubá cremoso, torta de frango amanteigada e pão de queijo com meia cura feitos na própria cozinha.',
+      'Além das encomendas de confeitaria, a vitrine recebe sonhos de creme, donuts, croissants salgados de 4 queijos e pão na chapa na hora.',
   },
 ];
 
-const BATCH_SCHEDULE = [
-  { time: '06h00', detail: 'Primeira fornada de pão francês, pão de queijo e café coado.' },
-  { time: '09h30', detail: 'Saída dos pães de fermentação natural e bolos caseiros da manhã.' },
-  { time: '16h30', detail: 'Fornada da tarde para o café fresquinho no fim do expediente.' },
+const COUNTER_SCHEDULE = [
+  { time: '06h00', detail: 'Abertura com pão francês quentinho, pão de queijo e café na hora.' },
+  { time: '10h00', detail: 'Vitrine completa de bolos caseiros, trufados, bombas e doces finos.' },
+  { time: '16h00', detail: 'Fornada da tarde com croissants salgados, baguetes e rabanadas.' },
 ];
 
 export function AboutSection() {
@@ -117,36 +118,37 @@ export function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <Reveal className="lg:col-span-5 flex flex-col gap-gutter-md">
             <p className="font-label text-label-sm text-primary-text uppercase tracking-wider">
-              Nossa história • Desde 1998 no Centro
+              Nossa história • Desde {FOUNDED_YEAR} em São José do Rio Preto
             </p>
 
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
-              Forno aceso de madrugada e receita que respeita o tempo da massa.
+              Padaria e confeitaria de bairro com tradição em pães, bolos e doces.
             </h2>
 
             <div className="flex flex-col gap-gutter-md font-body text-body-md text-on-surface-variant text-pretty">
               <p>
-                A Padaria Pão Dourado começou como uma casa de pães familiar na esquina da Praça da
-                Matriz. Até hoje, os trabalhos começam antes do amanhecer para que o primeiro pão
-                francês saia estalando junto com o café coado na abertura das portas.
+                Desde {FOUNDED_YEAR}, a Cake10 faz parte da rotina de quem passa pelo Jardim
+                América logo cedo. O movimento começa às seis da manhã com pão francês crocante,
+                pão na chapa e pão de queijo para começar o dia sem pressa.
               </p>
               <p>
-                Trabalhamos com farinha selecionada, fermento natural cultivado na própria casa e
-                ingredientes da região: queijo meia cura mineiro no pão de queijo, manteiga de
-                fazenda na chapa e grãos arábica moídos na hora.
+                Ao longo do expediente, a confeitaria assume o balcão com bolos caseiros e festivos
+                (como o Bolo Cake10, Bolo Trufado 50% cacau, Cenoura e Amendoim), além de camafeu
+                de nozes, bombas recheadas, tortinhas de frutas, rabanada tradicional e croissants
+                salgados de frango, pizza e quatro queijos.
               </p>
               <p>
-                Para facilitar a rotina de quem passa com pressa, você pode escolher suas fornadas
-                pelo site, enviar o pedido pelo WhatsApp e retirar tudo separado direto no balcão.
+                Quem prefere agilidade pode separar a encomenda por aqui mesmo, enviar pelo
+                WhatsApp e retirar tudo pronto no balcão da loja.
               </p>
             </div>
 
             <div className="mt-gutter-sm pt-gutter-md border-t border-surface-variant">
               <p className="font-label text-label-sm text-primary-text uppercase tracking-wider mb-gutter-sm">
-                Ritmo das fornadas
+                Ritmo do balcão
               </p>
               <dl className="divide-y divide-surface-variant">
-                {BATCH_SCHEDULE.map((slot) => (
+                {COUNTER_SCHEDULE.map((slot) => (
                   <div
                     key={slot.time}
                     className="py-2.5 flex items-baseline gap-gutter-md text-body-sm"
@@ -165,7 +167,7 @@ export function AboutSection() {
             <div
               role="region"
               aria-roledescription="carrossel"
-              aria-label="Galeria da Padaria Pão Dourado"
+              aria-label="Galeria de fotos da Cake10"
               tabIndex={0}
               onKeyDown={handleKeyDown}
               onMouseEnter={() => setIsPaused(true)}
@@ -174,7 +176,7 @@ export function AboutSection() {
               onBlurCapture={() => setIsPaused(false)}
               className="rounded-lg border border-surface-variant bg-surface-container p-gutter-sm sm:p-gutter-md shadow-warm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="relative overflow-hidden rounded-md bg-surface-container-low aspect-[16/10]">
+              <div className="relative overflow-hidden rounded-md bg-surface-container-low aspect-[4/3] sm:aspect-[16/10]">
                 <AnimatePresence mode="wait" initial={false} custom={direction}>
                   <motion.div
                     key={currentSlide.src}
@@ -206,26 +208,26 @@ export function AboutSection() {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 flex items-center justify-between pointer-events-none">
+                <div className="absolute inset-x-2.5 sm:inset-x-3 top-1/2 -translate-y-1/2 flex items-center justify-between pointer-events-none">
                   <button
                     type="button"
                     onClick={handlePrev}
-                    aria-label="Foto anterior da padaria"
-                    className="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container/90 backdrop-blur-sm border border-surface-variant text-on-surface hover:bg-surface-container hover:border-primary shadow-sm inline-flex items-center justify-center transition-colors duration-150"
+                    aria-label="Foto anterior da Cake10"
+                    className="pointer-events-auto w-10 h-10 rounded-full bg-surface-container/90 backdrop-blur-sm border border-surface-variant text-on-surface hover:bg-surface-container hover:border-primary shadow-sm inline-flex items-center justify-center transition-colors duration-150"
                   >
                     <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
-                    aria-label="Próxima foto da padaria"
-                    className="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container/90 backdrop-blur-sm border border-surface-variant text-on-surface hover:bg-surface-container hover:border-primary shadow-sm inline-flex items-center justify-center transition-colors duration-150"
+                    aria-label="Próxima foto da Cake10"
+                    className="pointer-events-auto w-10 h-10 rounded-full bg-surface-container/90 backdrop-blur-sm border border-surface-variant text-on-surface hover:bg-surface-container hover:border-primary shadow-sm inline-flex items-center justify-center transition-colors duration-150"
                   >
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-on-surface/75 text-surface-container font-label text-label-sm tabular-nums">
+                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-on-surface/80 text-surface-container font-label text-label-sm tabular-nums">
                   {String(activeIndex + 1).padStart(2, '0')} /{' '}
                   {String(totalSlides).padStart(2, '0')}
                 </div>
@@ -250,7 +252,7 @@ export function AboutSection() {
                 </AnimatePresence>
               </div>
 
-              <div className="mt-gutter-md pt-gutter-sm border-t border-surface-variant grid grid-cols-4 gap-gutter-sm">
+              <div className="mt-gutter-md pt-gutter-sm border-t border-surface-variant grid grid-cols-4 gap-1.5 sm:gap-gutter-sm">
                 {GALLERY_SLIDES.map((slide, index) => {
                   const isActive = index === activeIndex;
                   return (

@@ -1,7 +1,13 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Clock, MapPin, Store } from 'lucide-react';
-import { ADDRESS_SHORT, HOURS } from '../config/bakery';
+import {
+  ADDRESS_SHORT,
+  BAKERY_SLOGAN,
+  BAKERY_TAGLINE,
+  FOUNDED_YEAR,
+  HOURS,
+} from '../config/bakery';
 import { EASE_EDITORIAL, staggerContainer } from '../utils/motion';
 import { buildWhatsAppUrl } from '../utils/whatsappBuilder';
 import { WhatsAppIcon } from './ui/BrandIcons';
@@ -19,11 +25,15 @@ export function HeroSection() {
   const imageParallaxY = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : 20]);
 
   const directOrderHref = buildWhatsAppUrl(
-    'Olá! Gostaria de fazer um pedido na Padaria Pão Dourado.',
+    'Olá! Gostaria de fazer um pedido na Cake10 Padaria e Confeitaria.',
   );
 
   return (
-    <section id="inicio" ref={sectionRef} className="py-gutter-xl lg:py-section">
+    <section
+      id="inicio"
+      ref={sectionRef}
+      className="py-6 sm:py-gutter-xl lg:py-section bg-gradient-to-b from-[#F7D4E3]/70 via-surface to-surface"
+    >
       <div className="max-w-[1200px] mx-auto px-gutter-md sm:px-gutter-lg">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <motion.div
@@ -43,9 +53,9 @@ export function HeroSection() {
               }}
               className="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full bg-surface-container border border-surface-variant"
             >
-              <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full bg-accent-rose" aria-hidden="true" />
               <span className="font-label text-label-sm text-on-surface-variant">
-                Fornada quentinha todos os dias • Retirada no balcão
+                Desde {FOUNDED_YEAR} no Jardim América • {BAKERY_TAGLINE}
               </span>
             </motion.div>
 
@@ -58,9 +68,9 @@ export function HeroSection() {
                   transition: { duration: 0.65, ease: EASE_EDITORIAL },
                 },
               }}
-              className="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance"
+              className="font-headline text-[30px] leading-[36px] sm:text-[42px] sm:leading-[48px] lg:text-display-lg text-on-surface text-balance tracking-[-0.5px] lg:tracking-[-0.75px]"
             >
-              Pão fresco, café passado na hora e sabor de verdade.
+              {BAKERY_SLOGAN}
             </motion.h1>
 
             <motion.p
@@ -72,11 +82,11 @@ export function HeroSection() {
                   transition: { duration: 0.55, ease: EASE_EDITORIAL },
                 },
               }}
-              className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose"
+              className="font-body text-body-md sm:text-body-lg text-on-surface-variant text-pretty max-w-prose"
             >
-              Da fermentação natural lenta ao pão de queijo saindo do forno. Monte seu pedido com
-              calma aqui no site, envie direto para o nosso WhatsApp e retire no balcão sem pegar
-              fila.
+              Pães quentinhos saindo a toda hora, bolos trufados e caseiros, doces finos e salgados
+              na nossa esquina do Jardim América. Monte seu pedido por aqui, envie direto para o
+              WhatsApp da Cake10 e retire no balcão sem fila.
             </motion.p>
 
             <motion.div
@@ -161,8 +171,8 @@ export function HeroSection() {
               className="rounded-lg overflow-hidden border border-surface-variant bg-surface-container p-gutter-sm shadow-warm"
             >
               <ProductImage
-                src="/images/hero-mesa.jpg"
-                alt="Mesa de café da manhã da Padaria Pão Dourado com pães artesanais de fermentação natural, pão de queijo e café fresco"
+                src="/images/cake10/hero-paes.jpg"
+                alt="Pão francês quentinho da Cake10 com o saquinho rosa oficial da padaria"
                 loading="eager"
                 className="w-full aspect-[4/3] object-cover rounded-md"
               />

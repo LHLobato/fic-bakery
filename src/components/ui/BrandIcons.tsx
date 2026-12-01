@@ -1,26 +1,51 @@
+import { useState } from 'react';
+
 interface IconProps {
   className?: string;
 }
 
-export function WheatIcon({ className = 'w-5 h-5' }: IconProps) {
+export function Cake10LogoMark({ className = 'w-10 h-10' }: IconProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (imgFailed) {
+    return (
+      <span
+        className={`rounded-full bg-[#F2A8C2] p-0.5 inline-flex items-center justify-center shrink-0 ring-1 ring-outline ${className}`}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 36 36" className="w-full h-full" fill="none">
+          <circle cx="18" cy="18" r="14" fill="#FAF3E8" stroke="#5A1C26" strokeWidth="1.5" />
+          <path d="M12 22h12v-3H12v3Zm1.5-3h9v-2.6h-9V19Zm2-2.6h5V14h-5v2.4Z" fill="#6E2233" />
+        </svg>
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src="/images/cake10/cake10-logo.jpg"
+      alt="Logo oficial Cake10 Padaria e Confeitaria"
+      onError={() => setImgFailed(true)}
+      className={`rounded-full object-cover shrink-0 ring-1 ring-accent-rose/70 ${className}`}
+    />
+  );
+}
+
+export function InstagramIcon({ className = 'w-5 h-5' }: IconProps) {
   return (
     <svg
       className={className}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.85}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M12 21V9" />
-      <path d="M12 9C12 6 9.5 3.5 7 3C7 5.5 9.5 8 12 9Z" />
-      <path d="M12 9C12 6 14.5 3.5 17 3C17 5.5 14.5 8 12 9Z" />
-      <path d="M12 13.5C12 10.5 9.5 8 7 7.5C7 10 9.5 12.5 12 13.5Z" />
-      <path d="M12 13.5C12 10.5 14.5 8 17 7.5C17 10 14.5 12.5 12 13.5Z" />
-      <path d="M12 18C12 15 9.5 12.5 7 12C7 14.5 9.5 17 12 18Z" />
-      <path d="M12 18C12 15 14.5 12.5 17 12C17 14.5 14.5 17 12 18Z" />
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
 }

@@ -3,12 +3,8 @@ import { PRODUCTS } from '../data/products';
 import { CartItem, CustomerInfo } from '../types/order';
 import { formatPhoneBR } from '../utils/phoneMask';
 
-const STORAGE_KEY = 'pao-dourado:order-v1';
-
-interface PersistedOrderState {
-  quantities: Record<string, number>;
-  customer: CustomerInfo;
-}
+const SESSION_CART_KEY = 'cake10:tab-cart-v1';
+const LEGACY_LOCAL_STORAGE_KEYS = ['cake10:order-v1', 'pao-dourado:order-v1'];
 
 export interface OrderActionFeedback {
   id: number;
@@ -24,60 +20,75 @@ const DEFAULT_CUSTOMER: CustomerInfo = {
   notes: '',
 };
 
-function loadInitialState(): PersistedOrderState {
+const VALID_PRODUCT_IDS = new Set(PRODUCTS.map((p) => p.id));
+
+function purgeLegacyLocalStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    for (const key of LEGACY_LOCAL_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+}
+
+function loadSessionQuantities(): Record<string, number> {
   if (typeof window === 'undefined') {
-    return { quantities: {}, customer: DEFAULT_CUSTOMER };
+    return {};
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { quantities: {}, customer: DEFAULT_CUSTOMER };
+    const raw = window.sessionStorage.getItem(SESSION_CART_KEY);
+    if (!raw) return {};
+
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
     }
 
-    const parsed = JSON.parse(raw) as Partial<PersistedOrderState>;
-    const validProductIds = new Set(PRODUCTS.map((p) => p.id));
-    const cleanQuantities: Record<string, number> = {};
-
-    if (parsed.quantities && typeof parsed.quantities === 'object') {
-      for (const [id, qty] of Object.entries(parsed.quantities)) {
-        if (validProductIds.has(id) && typeof qty === 'number' && qty > 0) {
-          cleanQuantities[id] = Math.min(99, Math.floor(qty));
-        }
+    const clean: Record<string, number> = {};
+    for (const [id, qty] of Object.entries(parsed as Record<string, unknown>)) {
+      if (
+        VALID_PRODUCT_IDS.has(id) &&
+        typeof qty === 'number' &&
+        Number.isFinite(qty) &&
+        qty > 0
+      ) {
+        clean[id] = Math.min(99, Math.floor(qty));
       }
     }
 
-    const rawCustomer = parsed.customer;
-    const customer: CustomerInfo = {
-      name: typeof rawCustomer?.name === 'string' ? rawCustomer.name : '',
-      phone: typeof rawCustomer?.phone === 'string' ? formatPhoneBR(rawCustomer.phone) : '',
-      address: typeof rawCustomer?.address === 'string' ? rawCustomer.address : '',
-      freeTextOrder: typeof rawCustomer?.freeTextOrder === 'string' ? rawCustomer.freeTextOrder : '',
-      notes: typeof rawCustomer?.notes === 'string' ? rawCustomer.notes : '',
-    };
-
-    return { quantities: cleanQuantities, customer };
+    return clean;
   } catch {
-    return { quantities: {}, customer: DEFAULT_CUSTOMER };
+    return {};
   }
 }
 
 export function useOrderState() {
-  const initial = useMemo(() => loadInitialState(), []);
-  const [quantities, setQuantities] = useState<Record<string, number>>(initial.quantities);
-  const [customer, setCustomer] = useState<CustomerInfo>(initial.customer);
+  const [quantities, setQuantities] = useState<Record<string, number>>(() => {
+    purgeLegacyLocalStorage();
+    return loadSessionQuantities();
+  });
+
+  // Personal data is kept strictly in component memory so it never leaks across users on shared devices
+  const [customer, setCustomer] = useState<CustomerInfo>(DEFAULT_CUSTOMER);
   const [lastAction, setLastAction] = useState<OrderActionFeedback | null>(null);
 
   useEffect(() => {
     try {
-      const payload: PersistedOrderState = { quantities, customer };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      if (Object.keys(quantities).length === 0) {
+        window.sessionStorage.removeItem(SESSION_CART_KEY);
+      } else {
+        window.sessionStorage.setItem(SESSION_CART_KEY, JSON.stringify(quantities));
+      }
     } catch {
       // Ignore storage quota or private-mode restrictions
     }
-  }, [quantities, customer]);
+  }, [quantities]);
 
   const setItemQuantity = useCallback((productId: string, nextQuantity: number) => {
+    if (!VALID_PRODUCT_IDS.has(productId)) return;
     const clamped = Math.max(0, Math.min(99, Math.floor(nextQuantity)));
     const product = PRODUCTS.find((p) => p.id === productId);
 
@@ -104,6 +115,7 @@ export function useOrderState() {
   }, []);
 
   const incrementItem = useCallback((productId: string) => {
+    if (!VALID_PRODUCT_IDS.has(productId)) return;
     const product = PRODUCTS.find((p) => p.id === productId);
 
     setQuantities((prev) => {
@@ -123,6 +135,7 @@ export function useOrderState() {
   }, []);
 
   const decrementItem = useCallback((productId: string) => {
+    if (!VALID_PRODUCT_IDS.has(productId)) return;
     const product = PRODUCTS.find((p) => p.id === productId);
 
     setQuantities((prev) => {
@@ -149,6 +162,20 @@ export function useOrderState() {
 
   const clearCart = useCallback(() => {
     setQuantities({});
+  }, []);
+
+  const clearCustomerData = useCallback(() => {
+    setCustomer(DEFAULT_CUSTOMER);
+  }, []);
+
+  const resetOrder = useCallback(() => {
+    setQuantities({});
+    setCustomer(DEFAULT_CUSTOMER);
+    try {
+      window.sessionStorage.removeItem(SESSION_CART_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const updateCustomerField = useCallback(
@@ -193,6 +220,8 @@ export function useOrderState() {
     decrementItem,
     setItemQuantity,
     clearCart,
+    clearCustomerData,
+    resetOrder,
     updateCustomerField,
   };
 }

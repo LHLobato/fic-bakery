@@ -39,7 +39,7 @@ export function FloatingWhatsApp() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Fale no WhatsApp com a Padaria Pão Dourado"
+        aria-label="Fale no WhatsApp com a Cake10 Padaria e Confeitaria"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         whileHover={prefersReducedMotion ? undefined : { y: -2 }}

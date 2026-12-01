@@ -5,8 +5,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #FAF6F0;
-    color: #2A1E17;
+    background-color: #FCE7EF;
+    color: #3B1720;
   }
 
   body {
@@ -15,7 +15,13 @@
   }
 
   section[id] {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 112px;
+  }
+
+  @media (min-width: 1024px) {
+    section[id] {
+      scroll-margin-top: 88px;
+    }
   }
 }
 
